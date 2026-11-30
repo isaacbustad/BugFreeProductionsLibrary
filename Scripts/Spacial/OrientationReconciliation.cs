@@ -25,6 +25,7 @@ namespace BugFreeProductions.Spatial
             // Add to the existing buffer time and update duration
             timeOnTweenBuffer += duration;
             currentTweenDuration = duration;
+            Debug.Log("The buffer is = " + timeOnTweenBuffer);
         }
 
         public void LateUpdate()
