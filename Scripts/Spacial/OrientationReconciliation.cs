@@ -5,14 +5,18 @@ using UnityEngine;
 
 namespace BugFreeProductions.Spatial
 {
-    public class OrientationReconciliation : MonoBehaviour
+    public class OrientationReconciliation
     {
-        [Header("Target Tracking")]
-        [SerializeField] private float defaultTickDuration = 0.033f; // Fallback duration
-        [SerializeField] private Transform targetTF;
+        #region Fields
+        private float defaultTickDuration = 0.033f; // Fallback duration
+        private Transform targetTF;
 
         private float timeOnTweenBuffer = 0f;
         private float currentTweenDuration = 0.033f;
+
+        private Transform visualTf = null;
+        #endregion Fields
+
 
         public void PushCorrection(float customDuration = -1f)
         {
@@ -23,7 +27,7 @@ namespace BugFreeProductions.Spatial
             currentTweenDuration = duration;
         }
 
-        private void LateUpdate()
+        public void LateUpdate()
         {
             if (timeOnTweenBuffer > 0f && targetTF != null)
             {
@@ -31,7 +35,7 @@ namespace BugFreeProductions.Spatial
             }
         }
 
-        private void RenderSnapshot()
+        protected void RenderSnapshot()
         {
             // Decrement remaining tween time using frame delta time for smooth per-frame rendering
             timeOnTweenBuffer -= Time.deltaTime;
@@ -43,16 +47,24 @@ namespace BugFreeProductions.Spatial
             OrientationData targetData = targetTF.OrientationData();
 
             // Blends smoothly per frame from current transform position/rotation toward the live target
-            transform.position = Vector3.Lerp(transform.position, targetData.positionData, t);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetData.rotationData, t);
+            visualTf.position = Vector3.Lerp(visualTf.position, targetData.positionData, t);
+            visualTf.rotation = Quaternion.Slerp(visualTf.rotation, targetData.rotationData, t);
 
             // Clean up when time runs out
             if (timeOnTweenBuffer <= 0f || t >= 1f)
             {
-                transform.position = targetData.positionData;
-                transform.rotation = targetData.rotationData;
+                visualTf.position = targetData.positionData;
+                visualTf.rotation = targetData.rotationData;
                 timeOnTweenBuffer = 0f;
             }
         }
+
+        #region Constructors
+        public OrientationReconciliation(Transform aVisualTf, Transform aTargetTf )
+        {
+            visualTf = aVisualTf;
+            targetTF = aTargetTf;
+        }
+        #endregion Constructors
     }
 }
