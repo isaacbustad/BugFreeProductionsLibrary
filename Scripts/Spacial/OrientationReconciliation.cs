@@ -32,6 +32,7 @@ namespace BugFreeProductions.Spatial
         {
             if (timeOnTweenBuffer > 0f && targetTF != null)
             {
+                Debug.Log("Visual transform was not null");
                 RenderSnapshot();
             }
         }
